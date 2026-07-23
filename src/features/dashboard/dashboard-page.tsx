@@ -29,7 +29,6 @@ import { ExamplePromptList } from './example-prompt-list'
 import { HeroComposer } from './hero-composer'
 import { ProjectCard } from './project-card'
 import { SidebarNavigation } from './sidebar-navigation'
-import { StorageNotice } from './storage-notice'
 
 type LoadState = 'loading' | 'ready' | 'storage-error'
 
@@ -305,7 +304,6 @@ export function DashboardPage() {
                 </div>
               )}
 
-              <StorageNotice />
             </>
           )}
         </div>

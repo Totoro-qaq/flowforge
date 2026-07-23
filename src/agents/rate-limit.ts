@@ -22,6 +22,8 @@ type MemoryBucket = {
 }
 
 const memoryBuckets = new Map<string, MemoryBucket>()
+/** Must outlive the 60-second Agent Route budget when a function is terminated. */
+export const REDIS_CONCURRENCY_LEASE_SECONDS = 65
 
 /**
  * Development may use a process-local limiter. Production only accepts the
@@ -76,7 +78,14 @@ async function acquireRedisRateLimit(key: string): Promise<RateLimitResult> {
   const requestKey = `flowforge:requests:${key}`
   const concurrencyKey = `flowforge:concurrent:${key}`
   const lease = randomUUID()
-  const lock = await redisCommand(['SET', concurrencyKey, lease, 'NX', 'EX', '30'])
+  const lock = await redisCommand([
+    'SET',
+    concurrencyKey,
+    lease,
+    'NX',
+    'EX',
+    String(REDIS_CONCURRENCY_LEASE_SECONDS),
+  ])
   if (lock !== 'OK') {
     return { allowed: false, reason: 'concurrent', release: async () => undefined }
   }

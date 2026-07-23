@@ -4,6 +4,7 @@ import { PlannerInputSchema } from '@/domain/product-plan'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
+export const maxDuration = 60
 
 export async function POST(request: Request) {
   return runAgentRoute({

@@ -45,7 +45,7 @@ export function SidebarNavigation({
       <BrandLogo />
       <button
         type="button"
-        className="btn-primary"
+        className="btn-primary sidebar__new-button"
         aria-label="新建项目"
         disabled={newProjectDisabled}
         onClick={onNewProject}

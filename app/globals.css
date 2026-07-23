@@ -175,6 +175,13 @@ button {
   cursor: not-allowed;
 }
 
+.sidebar__new-button::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+
 /* ---------- 共享原语：状态徽章 BuildStatus（§4.8） ---------- */
 .badge {
   display: inline-flex;
@@ -815,28 +822,6 @@ button {
   margin-top: var(--space-1);
 }
 
-/* ---------- StorageNotice（§4.18 Dashboard 版） ---------- */
-.storage-notice {
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
-  font-size: var(--fs-13);
-  color: var(--text-muted);
-  line-height: 20px;
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-}
-
-.storage-notice__icon {
-  color: var(--text-faint);
-  font-size: var(--fs-16);
-  line-height: 20px;
-}
-
 /* ---------- loading：骨架屏（§4.1） ---------- */
 .skeleton {
   display: flex;
@@ -952,6 +937,10 @@ button {
     display: none;
   }
 
+  .sidebar .sidebar__new-button::after {
+    display: none;
+  }
+
   .sidebar .btn-primary {
     width: 40px;
     padding: 0;
@@ -969,6 +958,11 @@ button {
   .sidebar:hover .sidebar__new-text,
   .sidebar:focus-within .sidebar__new-text {
     display: inline;
+  }
+
+  .sidebar:hover .sidebar__new-button::after,
+  .sidebar:focus-within .sidebar__new-button::after {
+    display: block;
   }
 
   .sidebar:hover .sidebar__label,

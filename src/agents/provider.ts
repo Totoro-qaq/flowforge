@@ -2,7 +2,10 @@ import { z } from 'zod'
 
 import { readServerEnvironment } from '@/config/env'
 
-const PROVIDER_TIMEOUT_MS = 25_000
+/** Leaves ten seconds for request handling inside the client coordinator budget. */
+export const PROVIDER_TIMEOUT_MS = 45_000
+/** Shared budget for the initial response plus one optional schema repair. */
+export const PROVIDER_OPERATION_TIMEOUT_MS = 50_000
 const MAX_PROVIDER_OUTPUT_CHARS = 60_000
 
 export class ProviderError extends Error {
@@ -54,7 +57,8 @@ export async function requestStructuredJson(
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort('provider-timeout'), PROVIDER_TIMEOUT_MS)
   const onAbort = () => controller.abort(request.signal.reason ?? 'request-cancelled')
-  request.signal.addEventListener('abort', onAbort, { once: true })
+  if (request.signal.aborted) onAbort()
+  else request.signal.addEventListener('abort', onAbort, { once: true })
 
   try {
     const response = await fetch(resolveChatCompletionsUrl(environment.AI_BASE_URL), {
@@ -68,6 +72,11 @@ export async function requestStructuredJson(
         temperature: 0.2,
         max_tokens: request.maxTokens,
         response_format: { type: 'json_object' },
+        ...resolveThinkingPayload({
+          baseUrl: environment.AI_BASE_URL,
+          model: environment.AI_MODEL,
+          mode: environment.AI_THINKING_MODE,
+        }),
         messages: [
           { role: 'system', content: request.system },
           { role: 'user', content: request.user },
@@ -117,27 +126,74 @@ export async function requestWithSingleSchemaRepair<T>(input: {
   signal: AbortSignal
   maxTokens: number
 }): Promise<T> {
-  const first = await requestStructuredJson(input)
-  const firstParsed = input.schema.safeParse(first)
-  if (firstParsed.success) return firstParsed.data
+  const operationController = new AbortController()
+  let operationTimedOut = false
+  const timeout = setTimeout(() => {
+    operationTimedOut = true
+    operationController.abort('provider-operation-timeout')
+  }, PROVIDER_OPERATION_TIMEOUT_MS)
+  const onAbort = () => operationController.abort(input.signal.reason ?? 'request-cancelled')
+  if (input.signal.aborted) onAbort()
+  else input.signal.addEventListener('abort', onAbort, { once: true })
 
-  const repairUser = [
-    'Your previous response did not satisfy the requested JSON schema.',
-    'Return one complete replacement JSON object only. Do not include markdown or commentary.',
-    `Validation summary: ${summarizeZodIssues(firstParsed.error.issues)}`,
-    `Previous JSON: ${JSON.stringify(first).slice(0, 12_000)}`,
-  ].join('\n')
+  try {
+    const first = await requestStructuredJson({
+      ...input,
+      signal: operationController.signal,
+    })
+    const firstParsed = input.schema.safeParse(first)
+    if (firstParsed.success) return firstParsed.data
 
-  const repaired = await requestStructuredJson({
-    system: input.system,
-    user: repairUser,
-    signal: input.signal,
-    maxTokens: input.maxTokens,
-  })
-  const repairedParsed = input.schema.safeParse(repaired)
-  if (repairedParsed.success) return repairedParsed.data
+    const repairUser = [
+      'Your previous response did not satisfy the requested JSON schema.',
+      'Return one complete replacement JSON object only. Do not include markdown or commentary.',
+      `Validation summary: ${summarizeZodIssues(firstParsed.error.issues)}`,
+      `Previous JSON: ${JSON.stringify(first).slice(0, 12_000)}`,
+    ].join('\n')
 
-  throw new ProviderError('invalid-output', 'The AI provider returned an invalid structured response.')
+    const repaired = await requestStructuredJson({
+      system: input.system,
+      user: repairUser,
+      signal: operationController.signal,
+      maxTokens: input.maxTokens,
+    })
+    const repairedParsed = input.schema.safeParse(repaired)
+    if (repairedParsed.success) return repairedParsed.data
+
+    throw new ProviderError('invalid-output', 'The AI provider returned an invalid structured response.')
+  } catch (error) {
+    if (
+      operationTimedOut &&
+      error instanceof ProviderError &&
+      error.kind === 'cancelled'
+    ) {
+      throw new ProviderError('timeout', 'The AI provider operation timed out.')
+    }
+    throw error
+  } finally {
+    clearTimeout(timeout)
+    input.signal.removeEventListener('abort', onAbort)
+  }
+}
+
+function resolveThinkingPayload(input: {
+  baseUrl: string | undefined
+  model: string
+  mode: 'auto' | 'disabled' | 'enabled'
+}): { thinking?: { type: 'disabled' | 'enabled' } } {
+  if (!/^glm-5(?:[.-]|$)/i.test(input.model.trim())) return {}
+
+  try {
+    const hostname = new URL(input.baseUrl ?? '').hostname.toLowerCase()
+    if (hostname !== 'bigmodel.cn' && !hostname.endsWith('.bigmodel.cn')) return {}
+    return {
+      thinking: {
+        type: input.mode === 'enabled' ? 'enabled' : 'disabled',
+      },
+    }
+  } catch {
+    return {}
+  }
 }
 
 function resolveChatCompletionsUrl(baseUrl?: string): string {

@@ -105,11 +105,27 @@ model that supports JSON Object responses.
 AI_API_KEY=your-server-only-key
 AI_BASE_URL=https://api.openai.com/v1
 AI_MODEL=your-json-capable-model
+AI_THINKING_MODE=auto
 AI_FIXTURE_MODE=false
 ```
 
 `AI_BASE_URL` is optional and defaults to `https://api.openai.com/v1`. Never
 prefix the key with `NEXT_PUBLIC_`, and never commit `.env.local`.
+
+For Zhipu GLM-5.2, use:
+
+```dotenv
+AI_BASE_URL=https://open.bigmodel.cn/api/paas/v4
+AI_MODEL=glm-5.2
+AI_THINKING_MODE=auto
+```
+
+`AI_THINKING_MODE` accepts `auto`, `disabled`, or `enabled`. The default `auto`
+mode disables Thinking for GLM-5 models on Zhipu endpoints to improve
+structured-output reliability; set it to `enabled` when deeper reasoning is
+worth the additional latency. Other OpenAI-compatible providers do not receive
+that provider-specific field. Each provider request has a 45-second timeout,
+and the Vercel Function duration for Agent routes is 60 seconds.
 
 CI and fixture tests do not validate a live model. Before publishing a
 deployment, run one complete prompt, build, CRUD, and revision flow with the
@@ -137,6 +153,7 @@ following Production environment variables:
 AI_API_KEY=...
 AI_BASE_URL=...
 AI_MODEL=...
+AI_THINKING_MODE=auto
 AI_FIXTURE_MODE=false
 
 APP_ORIGIN=https://your-project.vercel.app
@@ -154,12 +171,22 @@ assigns the production URL, set `APP_ORIGIN` to that exact origin and redeploy.
 The Redis-backed limiter is required because serverless instances cannot share
 an in-memory counter.
 
+The root `vercel.json` pins the build command to
+`npm run validate:production-env && npm run build`. Missing or invalid production
+configuration therefore fails before compilation instead of creating a
+deployment whose UI works while generation is broken. Preview deployments run
+the same validation. Use Production for the public assessment; if Preview is
+enabled, its `APP_ORIGIN` must match that branch's Preview domain or generation
+requests will be rejected by design.
+
 After deployment:
 
 1. Visit `/api/health` to confirm the application is reachable. This is a
    liveness endpoint, not a provider or Redis readiness check.
 2. In a private browser window, run a full live-provider build and CRUD flow.
-3. Trigger one revision and confirm a new version is saved.
+3. Trigger one natural-language revision, then confirm that a new version is
+   saved and existing records still work. This is the primary extension beyond
+   first-time generation.
 
 ## Data and safety boundaries
 
