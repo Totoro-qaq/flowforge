@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">
-  <img src="./assets/readme/hero.svg" width="100%" alt="FlowForge 将一句需求转化为经过校验、可运行的浏览器应用">
+  <img src="./assets/readme/hero.zh-CN.svg" width="100%" alt="FlowForge 将一句需求转化为经过校验、可运行的浏览器应用">
 </h1>
 
 <p align="center">
@@ -49,7 +49,7 @@ Provider 后，还可以继续通过自然语言生成新版本。
 ## 工作原理
 
 <p align="center">
-  <img src="./assets/readme/workflow.svg" width="100%" alt="FlowForge 从需求、计划审阅到可信编译、校验、沙箱预览和不可变版本的工作流">
+  <img src="./assets/readme/workflow.zh-CN.svg" width="100%" alt="FlowForge 从需求、计划审阅到可信编译、校验、沙箱预览和不可变版本的工作流">
 </p>
 
 信任边界是刻意设计的：模型负责提出结构化数据；确定性程序负责 HTML、CSS、

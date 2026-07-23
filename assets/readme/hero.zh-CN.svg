@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="400" viewBox="0 0 1200 400"
+     role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">FlowForge — 一句需求，得到经过校验的可运行浏览器应用</title>
+  <desc id="hero-desc">FlowForge 将产品需求转化为可审阅的计划、受约束的应用规格和经过校验的可运行版本。</desc>
+
+  <defs>
+    <clipPath id="hero-clip">
+      <rect width="1200" height="400" rx="28"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#hero-clip)">
+    <rect width="1200" height="400" fill="#FAF8F4"/>
+    <circle cx="1110" cy="44" r="180" fill="#FBEAE3"/>
+    <circle cx="688" cy="430" r="170" fill="#E9F2EA"/>
+  </g>
+  <rect x="0.75" y="0.75" width="1198.5" height="398.5" rx="27.25"
+        fill="none" stroke="#D6CCC0" stroke-width="1.5"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif">
+    <g transform="translate(64 48)">
+      <text x="0" y="18" fill="#B2431F" font-size="17" font-weight="700"
+            letter-spacing="6">计划驱动的 AI 应用构建器</text>
+
+      <path d="M22 48 42 68 22 88 2 68Z" fill="#E05D38"/>
+      <text x="58" y="83" fill="#292524" font-size="58" font-weight="750"
+            letter-spacing="-2">FlowForge</text>
+
+      <text x="0" y="156" fill="#292524" font-size="36" font-weight="700"
+            letter-spacing="0.5">一句需求，得到经过校验、</text>
+      <text x="0" y="202" fill="#292524" font-size="36" font-weight="700"
+            letter-spacing="0.5">可直接运行的浏览器应用。</text>
+
+      <text x="0" y="252" fill="#78716C" font-size="21">
+        先审阅计划，再编译受约束的 AppSpec。
+      </text>
+      <text x="0" y="282" fill="#78716C" font-size="21">
+        检查结果，然后生成下一个不可变版本。
+      </text>
+
+      <text x="0" y="333" fill="#78716C" font-size="16" font-weight="650"
+            letter-spacing="1.5"
+            font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'PingFang SC', monospace">
+        需求  /  计划  /  规格  /  编译  /  校验  /  预览
+      </text>
+    </g>
+
+    <g transform="translate(748 38)">
+      <rect x="8" y="10" width="388" height="324" rx="22" fill="#D6CCC0" opacity="0.32"/>
+      <rect width="388" height="324" rx="22" fill="#FFFFFF" stroke="#E8E1D8"/>
+
+      <g transform="translate(24 22)">
+        <path d="M10 0 20 10 10 20 0 10Z" fill="#E05D38"/>
+        <text x="31" y="16" fill="#78716C" font-size="15" font-weight="700"
+              letter-spacing="3"
+              font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'PingFang SC', monospace">
+          需求简述
+        </text>
+      </g>
+
+      <rect x="24" y="58" width="340" height="68" rx="14" fill="#F4F0E9"/>
+      <text x="42" y="84" fill="#292524" font-size="18" font-weight="650">
+        做一个报名管理工具
+      </text>
+      <text x="42" y="108" fill="#78716C" font-size="16">
+        姓名 · 手机号 · 状态 · 筛选
+      </text>
+
+      <line x1="58" y1="164" x2="330" y2="164" stroke="#D6CCC0" stroke-width="2"/>
+      <path d="M64 150 78 164 64 178 50 164Z" fill="#E05D38"/>
+      <path d="M194 150 208 164 194 178 180 164Z" fill="#FAF8F4"
+            stroke="#B2431F" stroke-width="2"/>
+      <path d="M324 150 338 164 324 178 310 164Z" fill="#3E7C4F"/>
+      <path d="m318 164 4 4 8-9" fill="none" stroke="#FFFFFF" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round"/>
+
+      <text x="46" y="198" fill="#78716C" font-size="14" font-weight="650">计划</text>
+      <text x="164" y="198" fill="#78716C" font-size="14" font-weight="650">审阅</text>
+      <text x="296" y="198" fill="#3E7C4F" font-size="14" font-weight="700">V1</text>
+
+      <rect x="24" y="218" width="340" height="82" rx="14" fill="#FAF8F4" stroke="#E8E1D8"/>
+      <text x="42" y="246" fill="#B2431F" font-size="14" font-weight="700"
+            letter-spacing="3">可运行应用</text>
+      <text x="42" y="274" fill="#292524" font-size="20" font-weight="700">
+        活动报名管理
+      </text>
+      <rect x="264" y="239" width="80" height="28" rx="14" fill="#E9F2EA"/>
+      <circle cx="278" cy="253" r="5" fill="#3E7C4F"/>
+      <text x="289" y="258" fill="#3E7C4F" font-size="13" font-weight="700">运行中</text>
+    </g>
+  </g>
+</svg>
