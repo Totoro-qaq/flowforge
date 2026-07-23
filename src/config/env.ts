@@ -15,6 +15,7 @@ const serverEnvironmentSchema = z.object({
   AI_API_KEY: optionalText,
   AI_BASE_URL: optionalUrl,
   AI_MODEL: optionalText,
+  AI_THINKING_MODE: z.enum(["auto", "disabled", "enabled"]).default("auto"),
   AI_FIXTURE_MODE: z
     .enum(["true", "false"])
     .default("false")

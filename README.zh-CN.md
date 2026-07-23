@@ -98,11 +98,25 @@ JSON Object 响应。
 AI_API_KEY=仅服务端使用的密钥
 AI_BASE_URL=https://api.openai.com/v1
 AI_MODEL=支持-json-object-的模型
+AI_THINKING_MODE=auto
 AI_FIXTURE_MODE=false
 ```
 
 `AI_BASE_URL` 可省略，默认使用 `https://api.openai.com/v1`。不要给密钥添加
 `NEXT_PUBLIC_` 前缀，也不要提交 `.env.local`。
+
+使用智谱 GLM-5.2 时配置：
+
+```dotenv
+AI_BASE_URL=https://open.bigmodel.cn/api/paas/v4
+AI_MODEL=glm-5.2
+AI_THINKING_MODE=auto
+```
+
+`AI_THINKING_MODE` 支持 `auto`、`disabled` 和 `enabled`。默认的 `auto`
+会针对智谱端点上的 GLM-5 关闭 Thinking，以提高结构化生成稳定性；需要深度推理
+时可显式设为 `enabled`。其他 OpenAI-compatible Provider 不会收到该专用参数。
+单次 Provider 请求最多等待 45 秒，Agent Route 的 Vercel Function 时长为 60 秒。
 
 CI 与 Fixture 测试不会验证真实模型。公开部署前，请使用最终选择的 Provider
 和模型完整跑一次需求、构建、CRUD 和自然语言修订流程。
@@ -127,6 +141,7 @@ npm run build
 AI_API_KEY=...
 AI_BASE_URL=...
 AI_MODEL=...
+AI_THINKING_MODE=auto
 AI_FIXTURE_MODE=false
 
 APP_ORIGIN=https://your-project.vercel.app
@@ -143,12 +158,19 @@ RATE_LIMIT_WINDOW_SECONDS=600
 将 `APP_ORIGIN` 改为完整且一致的 Origin，然后重新部署。生产环境必须使用
 Redis 限流，因为 Serverless 实例无法共享内存计数器。
 
+仓库根目录的 `vercel.json` 已将构建命令固定为
+`npm run validate:production-env && npm run build`。缺少或错误的生产环境变量
+会让部署在编译前失败，避免出现前端可访问但生成接口不可用的假绿部署。Preview
+部署同样执行该校验。用于本次公开评测时请以 Production 为准；若启用 Preview，
+其 `APP_ORIGIN` 必须匹配该分支的 Preview 域名，否则生成接口会按设计拒绝请求。
+
 部署完成后：
 
 1. 访问 `/api/health` 确认应用可访问。它只是存活检查，不会验证 AI、Redis
    或生产环境变量。
 2. 使用无痕窗口完整走一次真实 Provider 构建和 CRUD 流程。
-3. 发起一次自然语言修订，确认成功保存新版本。
+3. 发起一次自然语言修订，确认成功保存新版本且原有记录仍然可用；这是本项目的
+   主要延展能力。
 
 ## 数据与安全边界
 

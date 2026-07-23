@@ -11,6 +11,7 @@ import {
 import { createSafeTextSchema } from '@/domain/product-plan'
 
 import { getFixtureForPlan } from './fixtures'
+import { APP_SPEC_OUTPUT_CONTRACT } from './prompt-contracts'
 import { ProviderError, requestWithSingleSchemaRepair } from './provider'
 
 export type ArchitectResult<T> = {
@@ -135,7 +136,7 @@ function isRevision(input: ArchitectInput): boolean {
   return Boolean(input.currentSpec || input.revisionPrompt || input.baseVersionId || input.selectedNode)
 }
 
-function architectSystemPrompt(isRevisionRequest: boolean): string {
+export function architectSystemPrompt(isRevisionRequest: boolean): string {
   return [
     'You are Architect in a constrained mini-app generator.',
     'Return only one JSON object and no code, HTML, JavaScript, markdown, or extra keys.',
@@ -145,5 +146,6 @@ function architectSystemPrompt(isRevisionRequest: boolean): string {
     isRevisionRequest
       ? 'This is a P0 revision: do not remove fields or change field types; add only safe fields with defaults when required.'
       : 'This is the initial app specification derived only from the approved plan.',
+    APP_SPEC_OUTPUT_CONTRACT,
   ].join(' ')
 }
