@@ -22,7 +22,9 @@ import {
   THEME_PREFERENCES,
   THEME_PREFERENCE_CHIPS,
   TOO_LONG_INPUT_MESSAGE,
+  createNewProjectComposerState,
   deriveTitleFromPrompt,
+  isNewProjectActionDisabled,
   type ThemePreferenceId,
 } from './dashboard-lib'
 import { ExamplePromptList } from './example-prompt-list'
@@ -55,6 +57,7 @@ export function DashboardPage() {
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const menuButtonRef = useRef<HTMLButtonElement | null>(null)
+  const restoreMenuFocusRef = useRef(true)
 
   const loadProjects = useCallback(async () => {
     setLoadState('loading')
@@ -119,13 +122,24 @@ export function DashboardPage() {
     window.addEventListener('keydown', handleKeyDown)
     return () => {
       window.removeEventListener('keydown', handleKeyDown)
-      menuButtonRef.current?.focus()
+      if (restoreMenuFocusRef.current) {
+        menuButtonRef.current?.focus()
+      }
+      restoreMenuFocusRef.current = true
     }
   }, [drawerOpen])
 
-  const focusComposer = useCallback(() => {
+  const handleNewProject = useCallback(() => {
+    const nextComposer = createNewProjectComposerState()
+    setPrompt(nextComposer.prompt)
+    setInputError(nextComposer.inputError)
+    setSelectedTheme(nextComposer.selectedTheme)
     window.scrollTo({ top: 0, behavior: 'smooth' })
-    textareaRef.current?.focus()
+
+    // 等待状态更新和移动端抽屉卸载完成，再把焦点交给 Composer。
+    window.requestAnimationFrame(() => {
+      textareaRef.current?.focus()
+    })
   }, [])
 
   const handlePickExample = useCallback(
@@ -184,6 +198,10 @@ export function DashboardPage() {
     updatedAt: project.updatedAt,
     phase: project.phase,
   }))
+  const newProjectDisabled = isNewProjectActionDisabled({
+    creating,
+    loading: loadState === 'loading',
+  })
 
   return (
     <>
@@ -213,8 +231,8 @@ export function DashboardPage() {
       <SidebarNavigation
         projects={sidebarProjects}
         loading={loadState === 'loading'}
-        newProjectDisabled={creating}
-        onNewProject={focusComposer}
+        newProjectDisabled={newProjectDisabled}
+        onNewProject={handleNewProject}
       />
 
       {drawerOpen ? (
@@ -223,10 +241,11 @@ export function DashboardPage() {
           <SidebarNavigation
             projects={sidebarProjects}
             loading={loadState === 'loading'}
-            newProjectDisabled={creating}
+            newProjectDisabled={newProjectDisabled}
             onNewProject={() => {
+              restoreMenuFocusRef.current = false
               setDrawerOpen(false)
-              focusComposer()
+              handleNewProject()
             }}
             variant="drawer"
             onNavigate={() => setDrawerOpen(false)}

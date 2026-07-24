@@ -24,6 +24,32 @@ export const THEME_PREFERENCE_CHIPS = [
 
 export type ThemePreferenceId = (typeof THEME_PREFERENCE_CHIPS)[number]['id']
 
+export type NewProjectComposerState = {
+  prompt: string
+  inputError: null
+  selectedTheme: ThemePreferenceId
+}
+
+/** 新建项目入口始终回到干净的 Composer 草稿。 */
+export function createNewProjectComposerState(): NewProjectComposerState {
+  return {
+    prompt: '',
+    inputError: null,
+    selectedTheme: THEME_PREFERENCE_CHIPS[0].id,
+  }
+}
+
+/** 本地项目尚未加载完成或已有创建任务时，不允许再次开始新项目。 */
+export function isNewProjectActionDisabled({
+  creating,
+  loading,
+}: {
+  creating: boolean
+  loading: boolean
+}): boolean {
+  return creating || loading
+}
+
 /**
  * 主题选项 → PlannerInput.themePreference 映射。当前只提供舒适密度，
  * 与产品规格默认的 neutral / comfortable 保持一致；颜色预设由用户明确选择。
