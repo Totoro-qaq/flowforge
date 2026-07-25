@@ -12,6 +12,15 @@
   <a href="./LICENSE"><img src="https://img.shields.io/github/license/Totoro-qaq/flowforge" alt="MIT license"></a>
 </p>
 
+<p align="center">
+  <a href="https://flowforge-fawn-ten.vercel.app"><strong>🚀 Try FlowForge online</strong></a>
+</p>
+
+> [!NOTE]
+> The live app is hosted on Vercel. Access to `*.vercel.app` may be unreliable
+> on some networks, including in mainland China. If it does not load, see the
+> product screenshots below or follow the local quick start.
+
 FlowForge turns a natural-language product brief into a reviewable plan and a
 local-first CRUD app. The model produces typed `ProductPlan` and `AppSpec`
 data; a trusted compiler, artifact verifier, and sandbox handshake create and

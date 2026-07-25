@@ -12,6 +12,15 @@
   <a href="./LICENSE"><img src="https://img.shields.io/github/license/Totoro-qaq/flowforge" alt="MIT 许可证"></a>
 </p>
 
+<p align="center">
+  <a href="https://flowforge-fawn-ten.vercel.app"><strong>🚀 在线体验 FlowForge</strong></a>
+</p>
+
+> [!NOTE]
+> 在线版本托管于 Vercel。受网络环境影响，中国大陆部分网络可能无法稳定访问
+> `*.vercel.app`。若页面无法加载，可查看下方产品截图，或按照「无需 API Key
+> 的本地运行」在本地体验完整流程。
+
 FlowForge 将自然语言产品需求转化为可审阅的计划和本地优先的 CRUD
 应用。模型只生成类型明确的 `ProductPlan` 与 `AppSpec` 数据；可信编译器、
 产物校验器和沙箱握手负责创建并放行真正可执行的结果。
